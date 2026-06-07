@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STWEG MASTER – Smart Property Management</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="logo">🏠</div><div><h1>STWEG MASTER</h1><p>Smart Property Management</p></div></div>
+      <nav>
+        <button class="nav active" data-view="dashboard">📊 Dashboard</button>
+        <button class="nav" data-view="journal">📖 Journal</button>
+        <button class="nav" data-view="owners">👥 Eigentümer</button>
+        <button class="nav" data-view="budget">💰 Budget</button>
+        <button class="nav" data-view="documents">📂 Dokumente</button>
+        <button class="nav" data-view="revision">👨‍💼 Revision</button>
+        <button class="nav" data-view="meeting">📋 Versammlung</button>
+      </nav>
+      <div class="sidebar-footer">Ein Journal.<br/>Eine Wahrheit.<br/>Eine Plattform.</div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div><span class="eyebrow">STWEG Fichtenweg 5</span><h2 id="page-title">Dashboard</h2></div>
+        <div class="user-pill">👤 Alexander</div>
+      </header>
+
+      <section id="dashboard" class="view active">
+        <div class="hero-card">
+          <div><h3>Willkommen Alexander</h3><p>Finanzkern Demo v0.1</p></div>
+          <button class="primary">➕ Neue Buchung</button>
+        </div>
+        <div class="grid cards">
+          <article class="card"><span>💰 Budget Soll</span><strong>CHF 20'150</strong><p class="ok">🟢 im Plan</p></article>
+          <article class="card"><span>👥 Eigentümer</span><strong>5 / 5</strong><p>2 Akonto prüfen</p></article>
+          <article class="card"><span>📖 Journal</span><strong>Aktuell</strong><p class="ok">Datenquelle aktiv</p></article>
+          <article class="card"><span>👨‍💼 Revision</span><strong>Offen</strong><p>Link vorbereiten</p></article>
+        </div>
+        <div class="panel"><h3>Heute</h3><ul class="tasks"><li>🟡 Akontoempfehlungen prüfen</li><li>🟢 Budget im Plan</li><li>🟢 Dokumente vollständig</li><li>📅 Eigentümerversammlung vorbereiten</li></ul></div>
+      </section>
+
+      <section id="journal" class="view"><div class="panel"><h3>Journal Timeline</h3><div class="timeline" id="journal-list"></div></div></section>
+      <section id="owners" class="view"><div class="owner-grid" id="owner-list"></div></section>
+      <section id="budget" class="view"><div class="panel"><h3>Budget / Nebenkosten</h3><div id="budget-list"></div></div></section>
+      <section id="documents" class="view"><div class="panel"><h3>Digitale Jahresmappe</h3><div class="folders"><div>📁 Januar</div><div>📁 Februar</div><div>📁 Quartal 1</div><div>📁 Jahresabschluss</div><div>📁 Revision</div></div><button class="primary">📷 Foto/PDF hochladen</button></div></section>
+      <section id="revision" class="view"><div class="panel"><h3>Revisor-Portal</h3><p>Read-only Checkliste für den Revisor.</p><label><input type="checkbox"> Journal geprüft</label><label><input type="checkbox"> Bankkonto geprüft</label><label><input type="checkbox"> Budget geprüft</label><label><input type="checkbox"> Jahresabschluss geprüft</label><textarea placeholder="Revisorbericht / Bemerkungen"></textarea><button class="primary">Bericht speichern</button></div></section>
+      <section id="meeting" class="view"><div class="panel"><h3>Eigentümerversammlung</h3><label><input type="checkbox"> Jahresrechnung genehmigt</label><label><input type="checkbox"> Revisorbericht genehmigt</label><label><input type="checkbox"> Budget genehmigt</label><label><input type="checkbox"> Akontozahlungen genehmigt</label><button class="primary">Versammlungspaket erzeugen</button></div></section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
