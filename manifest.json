@@ -1,10 +1,1 @@
-{
-  "name": "STWEG MASTER",
-  "short_name": "STWEG",
-  "description": "Smart Property Management",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#111827",
-  "theme_color": "#111827",
-  "icons": []
-}
+{"name":"STWEG MASTER","short_name":"STWEG","start_url":"/","display":"standalone","background_color":"#0b101a","theme_color":"#c9a227","icons":[]}
