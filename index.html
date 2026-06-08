@@ -1,1 +1,109 @@
-<div id="root"></div><script type="module" src="/src/App.jsx"></script>
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STWEG MASTER – Smart Property Management</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⌂</div>
+        <div>
+          <h1>STWEG MASTER</h1>
+          <p>Smart Property Management</p>
+        </div>
+      </div>
+      <nav>
+        <button class="nav active" data-page="dashboard">Dashboard</button>
+        <button class="nav" data-page="journal">Journal</button>
+        <button class="nav" data-page="owners">Eigentümer</button>
+        <button class="nav" data-page="budget">Budget</button>
+        <button class="nav" data-page="revision">Revision</button>
+      </nav>
+      <div class="sidebar-footer">
+        <strong>Ein Journal.</strong><br />Eine Wahrheit. Eine Plattform.
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">STWEG Fichtenweg 5</span>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div class="status-pill">Online · Demo v0.2</div>
+      </header>
+
+      <section id="dashboard" class="page active">
+        <div class="hero-card">
+          <div>
+            <span class="eyebrow">Willkommen Alexander</span>
+            <h3>Finanzen im Überblick</h3>
+            <p>Budget, Eigentümerzahlungen und offene Aufgaben auf einen Blick.</p>
+          </div>
+          <button class="primary" data-page-link="journal">Neue Buchung</button>
+        </div>
+        <div class="grid cards-4">
+          <article class="card"><span>Budget Soll</span><strong>CHF 20'150</strong><small>Gesamtbudget Nebenkosten</small></article>
+          <article class="card"><span>Eigentümer</span><strong>5 / 5</strong><small>Konten aktiv</small></article>
+          <article class="card"><span>Akonto</span><strong>2 prüfen</strong><small>Balsano, Bianchi</small></article>
+          <article class="card"><span>Revision</span><strong>Offen</strong><small>Link noch nicht freigegeben</small></article>
+        </div>
+        <div class="grid two-col">
+          <article class="panel">
+            <h3>Akonto-Empfehlungen</h3>
+            <div id="dashboardOwners"></div>
+          </article>
+          <article class="panel">
+            <h3>Heute</h3>
+            <ul class="tasks">
+              <li><b>Akonto prüfen:</b> Mein Betrag bei Balsano und Bianchi festlegen.</li>
+              <li><b>Journal:</b> Juni-Zahlungen nachtragen.</li>
+              <li><b>Revision:</b> Revisor-Link später freigeben.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="journal" class="page">
+        <div class="section-head">
+          <div><span class="eyebrow">Journal</span><h3>Einzige Datenquelle</h3></div>
+          <button class="primary" id="addJournal">Demo-Buchung hinzufügen</button>
+        </div>
+        <div class="timeline" id="journalList"></div>
+      </section>
+
+      <section id="owners" class="page">
+        <div class="section-head">
+          <div><span class="eyebrow">Eigentümerkonten</span><h3>App-Vorschlag + Mein Betrag</h3></div>
+          <button class="secondary" id="resetOwnerAmounts">Demo zurücksetzen</button>
+        </div>
+        <div class="owners-grid" id="ownersGrid"></div>
+      </section>
+
+      <section id="budget" class="page">
+        <div class="section-head"><div><span class="eyebrow">Budget</span><h3>Soll / Ist / Reserve</h3></div></div>
+        <div class="budget-list" id="budgetList"></div>
+      </section>
+
+      <section id="revision" class="page">
+        <div class="revision-card">
+          <span class="eyebrow">Revisor-Portal</span>
+          <h3>Revision 2026</h3>
+          <p>Read-only Demo: Der Revisor kann prüfen, abhaken und einen Bericht erfassen.</p>
+          <div class="checklist" id="revisionChecks"></div>
+          <label>Bemerkungen</label>
+          <textarea placeholder="Ich bestätige, dass ich die Rechnung geprüft habe und keine wesentlichen Beanstandungen festgestellt wurden."></textarea>
+          <button class="primary">Bericht speichern</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
