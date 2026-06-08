@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STWEG MASTER – Smart Property Management</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>STWEG MASTER – Eigentümerkonten</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -11,99 +11,78 @@
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-icon">⌂</div>
+        <div class="logo">⌂</div>
         <div>
           <h1>STWEG MASTER</h1>
           <p>Smart Property Management</p>
         </div>
       </div>
       <nav>
-        <button class="nav active" data-page="dashboard">Dashboard</button>
-        <button class="nav" data-page="journal">Journal</button>
-        <button class="nav" data-page="owners">Eigentümer</button>
-        <button class="nav" data-page="budget">Budget</button>
-        <button class="nav" data-page="revision">Revision</button>
+        <button class="nav active" data-view="dashboard">Dashboard</button>
+        <button class="nav" data-view="owners">Eigentümerkonten</button>
+        <button class="nav" data-view="journal">Journal</button>
+        <button class="nav" data-view="budget">Budget</button>
       </nav>
-      <div class="sidebar-footer">
-        <strong>Ein Journal.</strong><br />Eine Wahrheit. Eine Plattform.
-      </div>
+      <div class="motto">Ein Journal.<br>Eine Wahrheit.<br>Eine Plattform.</div>
     </aside>
 
     <main>
-      <header class="topbar">
-        <div>
-          <span class="eyebrow">STWEG Fichtenweg 5</span>
-          <h2 id="pageTitle">Dashboard</h2>
-        </div>
-        <div class="status-pill">Online · Demo v0.2</div>
-      </header>
-
-      <section id="dashboard" class="page active">
-        <div class="hero-card">
+      <section id="dashboard" class="view active">
+        <header class="hero">
           <div>
-            <span class="eyebrow">Willkommen Alexander</span>
-            <h3>Finanzen im Überblick</h3>
-            <p>Budget, Eigentümerzahlungen und offene Aufgaben auf einen Blick.</p>
+            <p class="eyebrow">STWEG Fichtenweg 5</p>
+            <h2>Willkommen Alexander</h2>
+            <p>Finanzkern v0.4 – Eigentümerkonten mit echten Startsalden und lokal gespeicherten Verwalterbeträgen.</p>
           </div>
-          <button class="primary" data-page-link="journal">Neue Buchung</button>
-        </div>
-        <div class="grid cards-4">
-          <article class="card"><span>Budget Soll</span><strong>CHF 20'150</strong><small>Gesamtbudget Nebenkosten</small></article>
-          <article class="card"><span>Eigentümer</span><strong>5 / 5</strong><small>Konten aktiv</small></article>
-          <article class="card"><span>Akonto</span><strong>2 prüfen</strong><small>Balsano, Bianchi</small></article>
-          <article class="card"><span>Revision</span><strong>Offen</strong><small>Link noch nicht freigegeben</small></article>
-        </div>
-        <div class="grid two-col">
-          <article class="panel">
-            <h3>Akonto-Empfehlungen</h3>
-            <div id="dashboardOwners"></div>
-          </article>
-          <article class="panel">
-            <h3>Heute</h3>
-            <ul class="tasks">
-              <li><b>Akonto prüfen:</b> Mein Betrag bei Balsano und Bianchi festlegen.</li>
-              <li><b>Journal:</b> Juni-Zahlungen nachtragen.</li>
-              <li><b>Revision:</b> Revisor-Link später freigeben.</li>
-            </ul>
-          </article>
+          <button class="primary" id="resetDemo">Demo zurücksetzen</button>
+        </header>
+        <div class="cards" id="summaryCards"></div>
+        <div class="panel">
+          <h3>Heute</h3>
+          <ul class="task-list">
+            <li><span>✓</span> Startsalden 2025 hinterlegt</li>
+            <li><span>✓</span> „Mein Betrag“ ist maßgebend</li>
+            <li><span>✓</span> Werte werden lokal im Browser gespeichert</li>
+            <li><span>→</span> Nächster Sprint: Journalbuchungen live bearbeiten</li>
+          </ul>
         </div>
       </section>
 
-      <section id="journal" class="page">
-        <div class="section-head">
-          <div><span class="eyebrow">Journal</span><h3>Einzige Datenquelle</h3></div>
-          <button class="primary" id="addJournal">Demo-Buchung hinzufügen</button>
-        </div>
-        <div class="timeline" id="journalList"></div>
-      </section>
-
-      <section id="owners" class="page">
-        <div class="section-head">
-          <div><span class="eyebrow">Eigentümerkonten</span><h3>App-Vorschlag + Mein Betrag</h3></div>
-          <button class="secondary" id="resetOwnerAmounts">Demo zurücksetzen</button>
-        </div>
+      <section id="owners" class="view">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">Sprint 2</p>
+            <h2>Eigentümerkonten</h2>
+            <p>App-Vorschlag links, dein Betrag rechts. Sobald du „Mein Betrag“ änderst, gilt dieser Wert überall.</p>
+          </div>
+          <button class="primary" id="saveOwners">Speichern</button>
+        </header>
         <div class="owners-grid" id="ownersGrid"></div>
       </section>
 
-      <section id="budget" class="page">
-        <div class="section-head"><div><span class="eyebrow">Budget</span><h3>Soll / Ist / Reserve</h3></div></div>
-        <div class="budget-list" id="budgetList"></div>
+      <section id="journal" class="view">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">Journal</p>
+            <h2>Journalzahlungen</h2>
+            <p>Diese Demo nutzt bereits echte Grundlogik. Die Beträge sind editierbar im nächsten Sprint.</p>
+          </div>
+        </header>
+        <div class="panel" id="journalList"></div>
       </section>
 
-      <section id="revision" class="page">
-        <div class="revision-card">
-          <span class="eyebrow">Revisor-Portal</span>
-          <h3>Revision 2026</h3>
-          <p>Read-only Demo: Der Revisor kann prüfen, abhaken und einen Bericht erfassen.</p>
-          <div class="checklist" id="revisionChecks"></div>
-          <label>Bemerkungen</label>
-          <textarea placeholder="Ich bestätige, dass ich die Rechnung geprüft habe und keine wesentlichen Beanstandungen festgestellt wurden."></textarea>
-          <button class="primary">Bericht speichern</button>
-        </div>
+      <section id="budget" class="view">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">Budget</p>
+            <h2>Budget Soll / Zielguthaben</h2>
+            <p>Budget Soll CHF 20'150 plus Zielguthaben CHF 300 je Eigentümer.</p>
+          </div>
+        </header>
+        <div class="budget-grid" id="budgetGrid"></div>
       </section>
     </main>
   </div>
-
   <script src="app.js"></script>
 </body>
 </html>
