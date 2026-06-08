@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>STWEG MASTER – Eigentümerkonten</title>
+  <title>STWEG MASTER – Smart Property Management</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -12,75 +12,17 @@
     <aside class="sidebar">
       <div class="brand">
         <div class="logo">⌂</div>
-        <div>
-          <h1>STWEG MASTER</h1>
-          <p>Smart Property Management</p>
-        </div>
+        <div><h1>STWEG MASTER</h1><p>Smart Property Management</p></div>
       </div>
-      <nav>
-        <button class="nav active" data-view="dashboard">Dashboard</button>
-        <button class="nav" data-view="owners">Eigentümerkonten</button>
-        <button class="nav" data-view="journal">Journal</button>
-        <button class="nav" data-view="budget">Budget</button>
-      </nav>
-      <div class="motto">Ein Journal.<br>Eine Wahrheit.<br>Eine Plattform.</div>
+      <nav id="nav"></nav>
+      <div class="side-card"><b>Ein Journal.</b><br>Eine Wahrheit.<br>Eine Plattform.</div>
     </aside>
-
     <main>
-      <section id="dashboard" class="view active">
-        <header class="hero">
-          <div>
-            <p class="eyebrow">STWEG Fichtenweg 5</p>
-            <h2>Willkommen Alexander</h2>
-            <p>Finanzkern v0.4 – Eigentümerkonten mit echten Startsalden und lokal gespeicherten Verwalterbeträgen.</p>
-          </div>
-          <button class="primary" id="resetDemo">Demo zurücksetzen</button>
-        </header>
-        <div class="cards" id="summaryCards"></div>
-        <div class="panel">
-          <h3>Heute</h3>
-          <ul class="task-list">
-            <li><span>✓</span> Startsalden 2025 hinterlegt</li>
-            <li><span>✓</span> „Mein Betrag“ ist maßgebend</li>
-            <li><span>✓</span> Werte werden lokal im Browser gespeichert</li>
-            <li><span>→</span> Nächster Sprint: Journalbuchungen live bearbeiten</li>
-          </ul>
-        </div>
-      </section>
-
-      <section id="owners" class="view">
-        <header class="section-head">
-          <div>
-            <p class="eyebrow">Sprint 2</p>
-            <h2>Eigentümerkonten</h2>
-            <p>App-Vorschlag links, dein Betrag rechts. Sobald du „Mein Betrag“ änderst, gilt dieser Wert überall.</p>
-          </div>
-          <button class="primary" id="saveOwners">Speichern</button>
-        </header>
-        <div class="owners-grid" id="ownersGrid"></div>
-      </section>
-
-      <section id="journal" class="view">
-        <header class="section-head">
-          <div>
-            <p class="eyebrow">Journal</p>
-            <h2>Journalzahlungen</h2>
-            <p>Diese Demo nutzt bereits echte Grundlogik. Die Beträge sind editierbar im nächsten Sprint.</p>
-          </div>
-        </header>
-        <div class="panel" id="journalList"></div>
-      </section>
-
-      <section id="budget" class="view">
-        <header class="section-head">
-          <div>
-            <p class="eyebrow">Budget</p>
-            <h2>Budget Soll / Zielguthaben</h2>
-            <p>Budget Soll CHF 20'150 plus Zielguthaben CHF 300 je Eigentümer.</p>
-          </div>
-        </header>
-        <div class="budget-grid" id="budgetGrid"></div>
-      </section>
+      <header class="topbar">
+        <div><p class="eyebrow">STWEG Fichtenweg 5 · 4244 Röschenz BL</p><h2 id="pageTitle">Dashboard</h2></div>
+        <div class="actions"><button class="ghost" id="exportBtn">Backup exportieren</button><button class="primary" data-view="journal">+ Neue Buchung</button></div>
+      </header>
+      <section id="viewRoot"></section>
     </main>
   </div>
   <script src="app.js"></script>

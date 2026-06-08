@@ -1,60 +1,40 @@
 const CHF = new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'});
-const STORAGE_KEY = 'stweg_master_v04_owners';
-const config = { budgetSoll: 20150, zielGuthaben: 300, stichtag: '30.06.2026' };
-const defaultOwners = [
-  { id:'bianchi', name:'Renato Bianchi', unit:'Wohnung Bianchi', startSaldo:-1155.69, paidToDate: 1855.69, appSuggestion:540, myAmount:540, risk:'Aufholbedarf Vorjahr', payments:[['Jan','170.00','Akonto'],['Mrz','170.00','Akonto'],['Apr','1155.69','Nachzahlung 2025'],['Mai','280.00','Akonto'],['Jun','280.00','erwartet']]},
-  { id:'nickel', name:'Alexander Nickel', unit:'Wohnung Nickel', startSaldo:-308.67, paidToDate: 3400.00, appSuggestion:500, myAmount:500, risk:'Nachforderung fast abgegolten', payments:[['Jan','500.00','Akonto'],['Feb','500.00','Akonto'],['Mrz','600.00','Akonto'],['Apr','600.00','Akonto'],['Mai','600.00','Akonto'],['Jun','600.00','erwartet']]},
-  { id:'balsano', name:'Angelo Balsano', unit:'Wohnung Balsano', startSaldo:-806.99, paidToDate: 3056.99, appSuggestion:650, myAmount:650, risk:'hohe Heizkosten, Reserve sinnvoll', payments:[['Jan','450.00','Akonto'],['Feb','450.00','Akonto'],['Mrz','450.00','Akonto'],['Apr','806.99','Nachzahlung 2025'],['Mai','450.00','Akonto'],['Jun','450.00','erwartet']]},
-  { id:'rhein', name:'Thomas Rhein', unit:'Wohnung Rhein', startSaldo:283.35, paidToDate: 2400.00, appSuggestion:350, myAmount:350, risk:'Guthaben, tieferes Heizrisiko', payments:[['Jan','400.00','Akonto'],['Feb','400.00','Akonto'],['Mrz','400.00','Akonto'],['Apr','400.00','Akonto'],['Mai','400.00','Akonto'],['Jun','400.00','erwartet']]},
-  { id:'jermann', name:'Hans-Peter Jermann', unit:'Wohnung Jermann', startSaldo:664.42, paidToDate: 3000.00, appSuggestion:250, myAmount:300, risk:'Guthaben wird angerechnet', payments:[['Jan','500.00','Akonto'],['Feb','500.00','Akonto'],['Mrz','500.00','Akonto'],['Apr','500.00','Akonto'],['Mai','500.00','Akonto'],['Jun','500.00','erwartet']]}
-];
-function loadOwners(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultOwners; } catch { return defaultOwners; }}
-function saveOwners(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(owners)); renderAll(); }
-let owners = loadOwners();
-function signed(n){ return `${n>=0?'+':'-'} ${CHF.format(Math.abs(n))}`; }
-function total(key){ return owners.reduce((s,o)=>s+(Number(o[key])||0),0); }
-function renderSummary(){
- const budgetNeed = config.budgetSoll + owners.length * config.zielGuthaben;
- const yearlyAkonto = total('myAmount') * 12;
- const cards = [
-  ['Budget Soll', CHF.format(config.budgetSoll), 'status-green'],
-  ['Zielguthaben gesamt', CHF.format(owners.length*config.zielGuthaben), 'status-green'],
-  ['Mein Betrag / Monat', CHF.format(total('myAmount')), 'status-green'],
-  ['Jahresprognose Akonto', CHF.format(yearlyAkonto), yearlyAkonto>=budgetNeed?'status-green':'status-red']
- ];
- document.getElementById('summaryCards').innerHTML = cards.map(c=>`<div class="card"><div class="label">${c[0]}</div><div class="value ${c[2]}">${c[1]}</div></div>`).join('');
-}
-function renderOwners(){
- document.getElementById('ownersGrid').innerHTML = owners.map(o=>`
-  <article class="owner-card">
-   <div class="owner-head"><div><h3>${o.name}</h3><p>${o.unit}</p></div><div class="saldo ${o.startSaldo>=0?'plus':'minus'}">${signed(o.startSaldo)}</div></div>
-   <div class="owner-metrics">
-    <div class="metric"><span class="mini-label">Startsaldo 2025</span><strong class="${o.startSaldo>=0?'status-green':'status-red'}">${signed(o.startSaldo)}</strong></div>
-    <div class="metric"><span class="mini-label">Bezahlt bis ${config.stichtag}</span><strong>${CHF.format(o.paidToDate)}</strong></div>
-    <div class="metric"><span class="mini-label">App-Vorschlag</span><strong>${CHF.format(o.appSuggestion)}</strong></div>
-    <div class="metric"><span class="mini-label">Profil</span><strong style="font-size:14px">${o.risk}</strong></div>
-   </div>
-   <label class="mini-label" for="amount-${o.id}">Mein Betrag – maßgebend</label>
-   <input class="amount-input" id="amount-${o.id}" type="number" step="10" value="${o.myAmount}" data-owner="${o.id}" />
-   <div class="active-badge">✓ Aktiv in allen Berechnungen</div>
-  </article>`).join('');
- document.querySelectorAll('.amount-input').forEach(input=>input.addEventListener('input', e=>{ const owner=owners.find(o=>o.id===e.target.dataset.owner); owner.myAmount = Number(e.target.value)||0; saveOwners(); }));
-}
-function renderJournal(){
- const rows = owners.flatMap(o => o.payments.map(p=>({owner:o.name, month:p[0], amount:Number(p[1]), type:p[2]})));
- document.getElementById('journalList').innerHTML = `<h3>Journal-Auszug Eigentümerzahlungen</h3>${rows.map(r=>`<div class="journal-row"><strong>${r.month} 2026</strong><div>${r.owner}<br><span class="mini-label">${r.type}</span></div><div>${CHF.format(r.amount)}</div><div><span class="tag">${r.type.includes('Nach')?'Nachzahlung':'Akonto'}</span></div></div>`).join('')}`;
-}
-function renderBudget(){
- const cards = [
-  ['Gesamtbudget Soll', config.budgetSoll, 52],
-  ['Zielguthaben', owners.length*config.zielGuthaben, 100],
-  ['Benötigte Einnahmen', config.budgetSoll + owners.length*config.zielGuthaben, 61],
-  ['Mein Betrag Jahr', total('myAmount')*12, Math.min(100,(total('myAmount')*12)/(config.budgetSoll+owners.length*config.zielGuthaben)*100)]
- ];
- document.getElementById('budgetGrid').innerHTML = cards.map(c=>`<div class="budget-card"><span class="mini-label">${c[0]}</span><br><strong>${CHF.format(c[1])}</strong><div class="bar"><span style="width:${c[2]}%"></span></div><p>${Math.round(c[2])}% Deckung / Fortschritt</p></div>`).join('');
-}
-function renderAll(){ renderSummary(); renderOwners(); renderJournal(); renderBudget(); }
-document.querySelectorAll('.nav').forEach(btn=>btn.addEventListener('click',()=>{ document.querySelectorAll('.nav,.view').forEach(el=>el.classList.remove('active')); btn.classList.add('active'); document.getElementById(btn.dataset.view).classList.add('active'); }));
-document.getElementById('saveOwners').addEventListener('click', saveOwners);
-document.getElementById('resetDemo').addEventListener('click', ()=>{ localStorage.removeItem(STORAGE_KEY); owners = loadOwners(); renderAll(); });
-renderAll();
+const KEY='stweg_master_v1_premium';
+const defaultState={
+  view:'dashboard', budgetSoll:20150, budgetIst:9850, liquiditaet:11245, zielGuthaben:300,
+  owners:[
+    {id:'bianchi',name:'Renato Bianchi',saldo:-1155.69,paid:1855.69,app:540,my:540,profil:'Aufholbedarf Vorjahr'},
+    {id:'nickel',name:'Alexander Nickel',saldo:-308.67,paid:3400,app:500,my:500,profil:'Nachforderung fast abgegolten'},
+    {id:'balsano',name:'Angelo Balsano',saldo:-806.99,paid:3056.99,app:650,my:650,profil:'Hohe Heizkosten, Reserve sinnvoll'},
+    {id:'rhein',name:'Thomas Rhein',saldo:283.35,paid:2400,app:350,my:350,profil:'Guthaben, tieferes Heizrisiko'},
+    {id:'jermann',name:'Hans-Peter Jermann',saldo:664.42,paid:3000,app:250,my:300,profil:'Guthaben wird angerechnet'}],
+  journal:[
+    {date:'10.05.2026', text:'Heizölrechnung', cat:'Heizung', type:'Ausgabe', amount:-1245.50},
+    {date:'09.05.2026', text:'Akontozahlung Bianchi', cat:'Akonto', type:'Einnahme', amount:550},
+    {date:'08.05.2026', text:'Akontozahlung Nickel', cat:'Akonto', type:'Einnahme', amount:500},
+    {date:'07.05.2026', text:'Hauswart April', cat:'Hauswart', type:'Ausgabe', amount:-450}],
+  checks:['Journal geprüft','Bankkonto geprüft','Eigentümerkonten geprüft','Budget geprüft','Heizkostenabrechnung geprüft','Warmwasser geprüft','Wasser geprüft','Erneuerungsfonds geprüft','Belege vollständig','Jahresabschluss geprüft'],
+  checked:{}, report:'Ich bestätige, dass ich die Rechnung geprüft habe und keine wesentlichen Beanstandungen festgestellt wurden.',
+  decisions:['Jahresrechnung genehmigt','Revisorbericht genehmigt','Budget 2027 genehmigt','Akontozahlungen genehmigt','Entlastung Verwaltung']
+};
+let state=load();
+const navItems=[['dashboard','📊','Dashboard'],['owners','👥','Eigentümer'],['journal','📖','Journal'],['budget','💰','Budget'],['docs','📂','Dokumente'],['revision','👨‍💼','Revision'],['meeting','📋','Versammlung']];
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(defaultState)}catch{return structuredClone(defaultState)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function totalOwners(){return state.owners.reduce((s,o)=>s+Number(o.my||0),0)}
+function signed(n){return `${n>=0?'+':'-'} ${CHF.format(Math.abs(n))}`}
+function setView(v){state.view=v; save(); render()}
+function renderNav(){document.getElementById('nav').innerHTML=navItems.map(([id,ico,label])=>`<button class="nav-btn ${state.view===id?'active':''}" onclick="setView('${id}')"><span>${ico}</span>${label}</button>`).join('')}
+function render(){renderNav(); const title=navItems.find(i=>i[0]===state.view)?.[2]||'Dashboard'; document.getElementById('pageTitle').textContent=title; document.getElementById('viewRoot').innerHTML=views[state.view](); bind()}
+const views={
+ dashboard(){const need=state.budgetSoll+state.owners.length*state.zielGuthaben; const yearly=totalOwners()*12; const pct=Math.round(state.budgetIst/state.budgetSoll*100); return `<div class="grid cards"><div class="card gold"><div class="label">Budget Soll</div><div class="value">${CHF.format(state.budgetSoll)}</div></div><div class="card"><div class="label">Budget Ist</div><div class="value">${CHF.format(state.budgetIst)}</div><div class="muted">${pct}% verbraucht</div></div><div class="card"><div class="label">Eigentümer</div><div class="value">5 / 5</div><div class="muted">Akonto aktiv</div></div><div class="card"><div class="label">Revision</div><div class="value green">Bereit</div><div class="muted">Link noch nicht freigegeben</div></div></div><br><div class="grid two"><div class="panel"><h3>Budget & Liquidität</h3><div class="bar"><span style="width:${pct}%"></span></div><p>${pct}% Budgetverbrauch · Jahresprognose Akonto ${CHF.format(yearly)} · Bedarf ${CHF.format(need)}</p></div><div class="panel"><h3>Heute</h3><p>🟡 2 Akontoempfehlungen prüfen</p><p>🟢 Journal aktuell</p><p>🟢 Dokumente vollständig</p><p>⚪ Revisor-Link erzeugen</p></div></div><br><div class="grid three">${state.owners.slice(1,4).map(o=>`<div class="card"><div class="label">${o.name.split(' ').pop()}</div><div class="value">${CHF.format(o.my)}</div><div class="muted">${o.profil}</div></div>`).join('')}</div>`},
+ owners(){return `<div class="panel"><h3>Eigentümerkonten</h3><table class="owner-table"><thead><tr><th>Eigentümer</th><th>Startsaldo</th><th>Bezahlt</th><th>App</th><th>Mein Betrag</th><th>Status</th></tr></thead><tbody>${state.owners.map(o=>`<tr><td><b>${o.name}</b><br><span class="muted">${o.profil}</span></td><td class="${o.saldo>=0?'green':'red'}">${signed(o.saldo)}</td><td>${CHF.format(o.paid)}</td><td>${CHF.format(o.app)}</td><td><input class="amount" data-id="${o.id}" type="number" step="10" value="${o.my}"></td><td><span class="pill">✓ maßgebend</span></td></tr>`).join('')}</tbody></table></div>`},
+ journal(){return `<div class="panel"><h3>Journal</h3><div class="form"><input id="jDate" placeholder="Datum"><input id="jText" placeholder="Text"><select id="jCat"><option>Akonto</option><option>Heizung</option><option>Hauswart</option><option>Unterhalt</option><option>Versicherung</option></select><select id="jType"><option>Einnahme</option><option>Ausgabe</option></select><input id="jAmount" type="number" placeholder="Betrag"><button class="primary" id="addJournal">Eintragen</button></div><table class="journal-table"><thead><tr><th>Datum</th><th>Text</th><th>Kategorie</th><th>Typ</th><th>Betrag</th></tr></thead><tbody>${state.journal.map((j,i)=>`<tr><td>${j.date}</td><td>${j.text}</td><td>${j.cat}</td><td>${j.type}</td><td class="${j.amount>=0?'green':'red'}">${CHF.format(j.amount)}</td></tr>`).join('')}</tbody></table></div>`},
+ budget(){const cats=[['Heizung',6000,2450],['Warmwasser',2200,900],['Wasser',1600,650],['Versicherung',1350,675],['Hauswart',2800,1450],['Verwaltung',2400,1200],['Erneuerungsfonds',2800,0],['Sonstiges',1000,525]];return `<div class="grid cards"><div class="card gold"><div class="label">Gesamtbudget</div><div class="value">${CHF.format(state.budgetSoll)}</div></div><div class="card"><div class="label">Ist</div><div class="value">${CHF.format(state.budgetIst)}</div></div><div class="card"><div class="label">Mein Betrag / Monat</div><div class="value">${CHF.format(totalOwners())}</div></div><div class="card"><div class="label">Zielguthaben</div><div class="value">${CHF.format(state.owners.length*state.zielGuthaben)}</div></div></div><br><div class="grid two">${cats.map(c=>{let p=Math.min(100,Math.round(c[2]/c[1]*100));return `<div class="panel"><h3>${c[0]}</h3><b>${CHF.format(c[2])}</b> / ${CHF.format(c[1])}<div class="bar"><span style="width:${p}%"></span></div><p>${p}% verbraucht</p></div>`}).join('')}</div>`},
+ docs(){return `<div class="panel"><h3>Digitale Jahresmappe 2026</h3><div class="doc-grid"><div class="doc">📁 Januar<br><span class="muted">Bank, Belege, Journal</span></div><div class="doc">📁 Quartal 1<br><span class="muted">Quartalsbericht</span></div><div class="doc">📁 Revision<br><span class="muted">Checkliste, Bericht, Freigabe</span></div><div class="doc">📄 Heizölrechnung.pdf</div><div class="doc">📄 Versicherung.pdf</div><div class="doc">➕ Datei hochladen</div></div></div>`},
+ revision(){return `<div class="grid two"><div class="panel"><h3>Revisor-Checkliste</h3>${state.checks.map(c=>`<label class="check"><input type="checkbox" class="revCheck" data-c="${c}" ${state.checked[c]?'checked':''}> ${c}</label>`).join('')}</div><div class="panel"><h3>Revisorbericht</h3><textarea id="report">${state.report}</textarea><br><br><button class="primary" id="saveReport">Bericht speichern</button></div></div>`},
+ meeting(){return `<div class="panel"><h3>Eigentümerversammlung 2026</h3>${state.decisions.map(d=>`<div class="meeting-item"><span>☑ ${d}</span><span class="muted">24.06.2026</span></div>`).join('')}<br><button class="primary">Versammlungspaket erzeugen</button></div>`}
+};
+function bind(){document.querySelectorAll('.amount').forEach(i=>i.onchange=e=>{const o=state.owners.find(x=>x.id===e.target.dataset.id);o.my=Number(e.target.value)||0;save();render()}); const add=document.getElementById('addJournal'); if(add)add.onclick=()=>{let a=Number(jAmount.value)||0;if(jType.value==='Ausgabe')a=-Math.abs(a);state.journal.unshift({date:jDate.value||new Date().toLocaleDateString('de-CH'),text:jText.value||'Neue Buchung',cat:jCat.value,type:jType.value,amount:a});state.budgetIst+=a<0?Math.abs(a):0;save();render()}; document.querySelectorAll('.revCheck').forEach(c=>c.onchange=e=>{state.checked[e.target.dataset.c]=e.target.checked;save()}); const rep=document.getElementById('saveReport'); if(rep)rep.onclick=()=>{state.report=document.getElementById('report').value;save();alert('Revisorbericht gespeichert')}; document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));}
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stweg-master-backup.json';a.click()};
+render();
